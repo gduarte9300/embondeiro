@@ -1,0 +1,4 @@
+build/
+/embondeiro
+*.db*
+__pycache__/

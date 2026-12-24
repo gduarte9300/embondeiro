@@ -1,0 +1,10 @@
+[Unit]
+Description=Embondeiro: agente privilegiado
+After=network.target mariadb.service
+
+[Service]
+ExecStart=/usr/local/bin/embondeiro agente
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,26 @@
+{{define "cabeca"}}<!doctype html>
+<html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{if .Tool}}{{.Tool.Name}} · {{end}}Embondeiro</title><link rel="icon" href="/static/logo.svg"><link rel="stylesheet" href="/static/app.css"><script src="/static/app.js" defer></script></head>
+<body class="{{if eq .Base "/conta"}}nivel-conta{{else}}nivel-servidor{{end}}">
+<aside><a class="marca" href="{{.Base}}"><img src="/static/logo.svg" alt="" width="34" height="34"><span>Embondeiro<small>{{if eq .Base "/conta"}}Conta{{else if eq .User.Role "admin"}}Servidor{{else}}Revenda{{end}}</small></span></a>
+<nav><a href="{{.Base}}"{{if not .Slug}} class="aqui"{{end}}>{{icon "home"}}Início</a>
+{{range .Nav}}<h2>{{.Name}}</h2>{{range .Tools}}<a href="{{$.Base}}/{{.Slug}}"{{if eq .Slug $.Slug}} class="aqui"{{end}}>{{icon .Icon}}{{.Name}}</a>{{end}}{{end}}</nav></aside>
+<div class="corpo"><header><label class="busca"><span class="oculto">Procurar ferramenta</span><input id="busca" type="search" placeholder="Procurar ferramenta  ( / )" autocomplete="off"></label>
+<span class="quem">{{.User.Name}}</span><form method="post" action="/sair"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="liso">{{icon "exit"}}Sair</button></form></header>
+{{if and .Acc.ID (ne .Acc.ID .User.ID)}}<p class="emprestimo">Está a gerir a conta <b>{{.Acc.Name}}</b> como {{.User.Name}}. <a href="/servidor/contas">Voltar ao servidor</a></p>{{end}}
+<main>{{with .Flash}}<p class="aviso{{if .Bad}} mau{{end}}" role="status">{{.Msg}}</p>{{end}}{{with .Tool}}<h1>{{.Name}}</h1><p class="sub">{{.Desc}}</p>{{end}}{{end}}
+{{define "pe"}}</main><footer>Embondeiro · software livre (AGPL-3.0)</footer></div></body></html>{{end}}
+{{define "csrf"}}<input type="hidden" name="csrf" value="{{.CSRF}}">{{end}}
+{{define "senha"}}<label>Palavra-passe<span class="par"><input type="password" name="senha" required minlength="10" maxlength="72" autocomplete="new-password"><button type="button" class="sec" data-gerar>Gerar</button></span></label>{{end}}
+{{define "grelha"}}{{range .Nav}}<section class="grupo"><h2>{{.Name}}</h2><div class="tiles">{{range .Tools}}<a class="tile" href="{{$.Base}}/{{.Slug}}">{{icon .Icon}}<span><b>{{.Name}}</b><small>{{.Desc}}</small></span></a>{{end}}</div></section>{{end}}{{end}}
+{{define "escolher"}}<form class="linha" method="get"><label>Domínio<select name="dominio" data-auto>{{range .A.Domains}}<option{{if eq .Name $.Domain}} selected{{end}}>{{.Name}}</option>{{end}}</select></label><button class="sec">Ver</button></form>{{end}}
+{{define "erro"}}<!doctype html><html lang="pt"><meta charset="utf-8"><title>Embondeiro</title><link rel="stylesheet" href="/static/app.css"><body class="solto"><div class="cartao"><h1>Não foi possível</h1><p>{{.Erro}}</p><a class="botao" href="{{.Home}}">Voltar ao início</a></div></body></html>{{end}}
+{{define "entrar"}}<!doctype html><html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Entrar · Embondeiro</title><link rel="icon" href="/static/logo.svg"><link rel="stylesheet" href="/static/app.css"></head>
+<body class="solto"><form class="cartao" method="post" action="/entrar"><img src="/static/logo.svg" alt="" width="64" height="64"><h1>Embondeiro</h1><p class="sub">{{.Conf.Hostname}}</p>
+{{with .Erro}}<p class="aviso mau" role="alert">{{.}}</p>{{end}}
+<label>Utilizador<input name="nome" value="{{.Nome}}" required autocomplete="username" autofocus></label><label>Palavra-passe<input type="password" name="senha" required autocomplete="current-password"></label>
+{{if .Codigo}}<label>Código de 6 dígitos<input name="codigo" inputmode="numeric" autocomplete="one-time-code"></label>{{end}}<button>Entrar</button></form></body></html>{{end}}
+{{define "seguranca"}}<div class="cols"><section class="painel"><h2>Mudar palavra-passe</h2><form method="post" action="{{.Base}}/seguranca/senha">{{template "csrf" .}}
+{{if .Own}}<label>Atual<input type="password" name="atual" required autocomplete="current-password"></label>{{end}}<label>Nova<input type="password" name="nova" required minlength="10" maxlength="72" autocomplete="new-password"></label><label>Repetir<input type="password" name="repetir" required autocomplete="new-password"></label><button>Mudar</button></form></section>
+{{if .Own}}<section class="painel"><h2>Verificação em dois passos</h2>{{if .User.TOTP}}<p>Está <b class="bom">ativa</b>.</p><form method="post" action="{{.Base}}/seguranca/2fa-desativar">{{template "csrf" .}}<label>Palavra-passe atual<input type="password" name="atual" required autocomplete="current-password"></label><button class="perigo">Desativar</button></form>
+{{else}}<p>Na sua aplicação de códigos, adicione uma conta manualmente com esta chave:</p><p><code class="chave">{{.Secret}}</code></p><form method="post" action="{{.Base}}/seguranca/2fa-ativar">{{template "csrf" .}}<label>Código mostrado<input name="codigo" required inputmode="numeric" maxlength="7" autocomplete="one-time-code"></label><button>Ativar</button></form>{{end}}</section>{{end}}</div>{{end}}

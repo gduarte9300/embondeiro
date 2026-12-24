@@ -1,0 +1,24 @@
+[Unit]
+Description=Embondeiro: painel web
+After=network.target embondeiro-agente.service
+Wants=embondeiro-agente.service
+
+[Service]
+User=embondeiro
+Group=embondeiro
+ExecStart=/usr/local/bin/embondeiro web
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/embondeiro/web
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+SystemCallFilter=@system-service
+
+[Install]
+WantedBy=multi-user.target
