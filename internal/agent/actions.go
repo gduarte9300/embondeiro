@@ -374,7 +374,7 @@ func accountCreate(s *Server, r *Req) (out any, err error) {
 	}
 	a := &Account{User: r.User, PHP: php[0], Domains: []Domain{{r.Domain, mainRoot, "self"}},
 		Zones: map[string][]Record{r.Domain: newZone(r.Domain, s.Conf.IP, s.Conf.Hostname)}}
-	if _, err := run("", "useradd", "--create-home", "--home-dir", a.Home(), "--user-group", "--groups", Group, "--shell", "/usr/sbin/nologin", r.User); err != nil {
+	if _, err := run("", "useradd", "--create-home", "--skel", SkelDir, "--home-dir", a.Home(), "--user-group", "--groups", Group, "--shell", "/usr/sbin/nologin", r.User); err != nil {
 		return nil, err
 	}
 	defer func() {

@@ -41,7 +41,11 @@ class Cliente:
         b = 'XxXx'
         corpo = b''.join(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode() for k, v in (('csrf', csrf or s.csrf), ('p', pasta)))
         corpo += f'--{b}\r\nContent-Disposition: form-data; name="f"; filename="{nome}"\r\n\r\n'.encode() + dados + f'\r\n--{b}--\r\n'.encode()
-        return s.req('POST', '/conta/ficheiros/carregar', corpo, 'multipart/form-data; boundary=' + b)[0]
+        st, _, h = s.req('POST', '/conta/ficheiros/carregar', corpo, 'multipart/form-data; boundary=' + b)
+        if st == 303:
+            m = re.search(r'<p class="aviso mau" role="status">(.*?)</p>', s.get(h['Location']))
+            if m: print('      carregar', nome + ':', m[1])
+        return st
     def id(s, conta): 
         t = s.get('/servidor/contas'); return re.search(rf'<b>{conta}</b>.*?name="id" value="(\d+)"', t, re.S)[1]
 

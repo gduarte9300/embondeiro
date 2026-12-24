@@ -20,6 +20,7 @@ import (
 const (
 	StateDir  = "/etc/embondeiro/accounts"
 	MailDir   = "/etc/embondeiro/mail"
+	SkelDir   = "/etc/embondeiro/skel" // not /etc/skel: its contents would eat into every customer's quota
 	CertDir   = "/etc/embondeiro/certs"
 	AcmeDir   = "/var/lib/embondeiro/acme"
 	LogDir    = "/var/log/embondeiro"

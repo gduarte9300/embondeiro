@@ -54,7 +54,7 @@ install -m 0755 "$BIN" /usr/local/bin/embondeiro.novo && mv /usr/local/bin/embon
 echo "== 3/5 Utilizadores e pastas"
 getent group embclientes >/dev/null || groupadd --system embclientes
 id embondeiro >/dev/null 2>&1 || useradd --system --user-group --no-create-home --home-dir /var/lib/embondeiro/web --shell /usr/sbin/nologin embondeiro
-install -d -m 0755 /etc/embondeiro /etc/embondeiro/mail /var/lib/embondeiro /var/lib/embondeiro/acme /etc/bind/embondeiro
+install -d -m 0755 /etc/embondeiro /etc/embondeiro/mail /etc/embondeiro/skel /var/lib/embondeiro /var/lib/embondeiro/acme /etc/bind/embondeiro
 install -d -m 0700 /etc/embondeiro/accounts /etc/embondeiro/certs
 install -d -m 0700 -o embondeiro -g embondeiro /var/lib/embondeiro/web
 install -d -m 0750 -g adm /var/log/embondeiro
